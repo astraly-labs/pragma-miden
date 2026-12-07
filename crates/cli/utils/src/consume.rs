@@ -31,7 +31,7 @@ pub fn select_notes(consumable: Vec<Note>, only: &[NoteId]) -> Result<Vec<Note>>
     if only.is_empty() {
         return Ok(consumable
             .into_iter()
-            .filter(|note| is_transfer_note(note))
+            .filter(is_transfer_note)
             .take(MAX_NOTES_PER_TX)
             .collect());
     }

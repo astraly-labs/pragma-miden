@@ -147,6 +147,11 @@ You do not need to execute anything: whoever proposes collects the signatures an
   proposal does not match what the action would do on the chain you see. Do not sign; tell the team.
 - `is not a signer of this account`: your key is not (or no longer) one of the signers. Check `status`.
 - `the proposal expired`: ask for a new proposal.
+- `local store at block ..., chain at ...: too far behind to catch up, rebuilt from the chain`: normal after
+  weeks without using the tool. The store is rebuilt from the chain (the old one is kept as
+  `store.sqlite3.stale` and can be deleted); nothing secret is in it.
+- A command that hangs for minutes or fails with `block ... has been pruned`: the local store is stale.
+  Run the same command again with an empty directory: `--data-dir /tmp/pm-multisig-fresh`.
 - `procedure ... not found` or a code commitment your binary does not produce (upgrade): rebuild from the
   announced release tag.
 
