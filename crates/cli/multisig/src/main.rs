@@ -10,14 +10,12 @@ use pm_multisig::account::{commitment_hex, parse_commitment, AccountSpec};
 use pm_multisig::action::{publisher_arg, signer_args, Action};
 use pm_multisig::keys;
 use pm_multisig::proposal::{self, MidenClient, Proposal, SignatureFile};
+use pm_multisig::store::{open_client, BLOCKS_PER_HOUR};
 use pm_utils_cli::{
-    is_account_allowed, read_invitation_code, register_account, request_tokens,
-    setup_network_client, Network, TESTNET_FAUCET_API,
+    is_account_allowed, read_invitation_code, register_account, request_tokens, Network,
+    TESTNET_FAUCET_API,
 };
 use serde::{de::DeserializeOwned, Serialize};
-
-/// A block is about 3 seconds.
-const BLOCKS_PER_HOUR: u32 = 1_200;
 
 #[derive(Parser, Debug)]
 #[command(
@@ -165,10 +163,7 @@ fn account_id(raw: &str) -> Result<AccountId> {
 }
 
 async fn client(network: &str, dir: &Path) -> Result<MidenClient> {
-    std::fs::create_dir_all(dir)?;
-    let store = dir.join("store.sqlite3");
-    let keystore = dir.join("keystore").to_string_lossy().into_owned();
-    setup_network_client(Network::parse(network)?, Some(store), Some(keystore)).await
+    open_client(Network::parse(network)?, dir).await
 }
 
 fn confirm(question: &str) -> Result<bool> {

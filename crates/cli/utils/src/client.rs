@@ -6,10 +6,11 @@ use miden_client::{
         component::{AuthSingleSig, BasicWallet},
         Account, AccountBuilder, AccountType,
     },
+    block::BlockNumber,
     builder::ClientBuilder,
     crypto::rpo_falcon512::SecretKey,
     keystore::{FilesystemKeyStore, Keystore},
-    rpc::{Endpoint, GrpcClient, VerifyingRpcClient},
+    rpc::{Endpoint, GrpcClient, NodeRpcClient, VerifyingRpcClient},
     Client, ClientError, RemoteTransactionProver, Word,
 };
 use miden_client_sqlite_store::SqliteStore;
@@ -102,6 +103,15 @@ fn default_keystore_path() -> String {
             None => return "./keystore".to_string(),
         }
     }
+}
+
+/// The latest block of a network, read from its node (no local store involved).
+pub async fn chain_tip(network: Network) -> anyhow::Result<BlockNumber> {
+    let (header, _) = GrpcClient::new(&network.endpoint()?, RPC_TIMEOUT_MS)
+        .get_block_header_by_number(None, false)
+        .await
+        .map_err(|e| anyhow::anyhow!("reading the chain tip: {e}"))?;
+    Ok(header.block_num())
 }
 
 /// Builds the client for a network: its node, its hosted prover and its note transport when it has them.
