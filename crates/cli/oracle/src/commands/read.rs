@@ -4,7 +4,9 @@ use std::collections::BTreeMap;
 
 use anyhow::{Context, Result};
 use miden_client::account::AccountId;
-use miden_client::rpc::domain::account::AccountStorageRequirements;
+use miden_client::rpc::domain::account::{
+    AccountFetch, AccountStorageRequirements, StorageMapFetch,
+};
 use miden_client::transaction::ForeignAccount;
 use miden_client::{keystore::FilesystemKeyStore, Client};
 use miden_protocol::account::{StorageMapKey, StorageSlotName};
@@ -119,10 +121,12 @@ pub async fn read_pair(
         .map(|id| {
             ForeignAccount::public(
                 *id,
-                AccountStorageRequirements::new([(
-                    entries_slot.clone(),
-                    &[StorageMapKey::new(key.key)],
-                )]),
+                AccountFetch::new().with_storage(StorageMapFetch::Slots(
+                    AccountStorageRequirements::new([(
+                        entries_slot.clone(),
+                        &[StorageMapKey::new(key.key)],
+                    )]),
+                )),
             )
             .map(|fa| (*id, fa))
             .map_err(anyhow::Error::from)
