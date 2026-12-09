@@ -7,8 +7,10 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use anyhow::{ensure, Context, Result};
 use clap::Parser;
 use miden_client::{
-    account::AccountId, rpc::domain::account::AccountStorageRequirements,
-    transaction::ForeignAccount, Felt, ZERO,
+    account::AccountId,
+    rpc::domain::account::{AccountFetch, AccountStorageRequirements, StorageMapFetch},
+    transaction::ForeignAccount,
+    Felt, ZERO,
 };
 use miden_protocol::account::{AccountType, StorageMapKey, StorageSlotName};
 use miden_protocol::vm::AdviceInputs;
@@ -79,7 +81,7 @@ async fn main() -> Result<()> {
     let mut foreign_accounts: BTreeMap<AccountId, ForeignAccount> = BTreeMap::new();
     foreign_accounts.insert(
         oracle_id,
-        ForeignAccount::public(oracle_id, AccountStorageRequirements::default())?,
+        ForeignAccount::public(oracle_id, AccountFetch::new())?,
     );
     for i in 2..next_index {
         let w = storage
@@ -97,10 +99,12 @@ async fn main() -> Result<()> {
             id,
             ForeignAccount::public(
                 id,
-                AccountStorageRequirements::new([(
-                    entries_slot.clone(),
-                    &[StorageMapKey::new(key.key)],
-                )]),
+                AccountFetch::new().with_storage(StorageMapFetch::Slots(
+                    AccountStorageRequirements::new([(
+                        entries_slot.clone(),
+                        &[StorageMapKey::new(key.key)],
+                    )]),
+                )),
             )?,
         );
     }

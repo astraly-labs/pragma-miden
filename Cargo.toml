@@ -22,7 +22,7 @@ default-members = [
 unsafe_code = "forbid"
 
 [workspace.package]
-version = "0.1.0-alpha.20"
+version = "0.1.0-alpha.21"
 authors = ["Pragma <https://github.com/astraly-labs>"]
 homepage = "https://www.pragma.build/"
 edition = "2021"
@@ -56,17 +56,17 @@ tokio = { version = "1.40.0", features = ["rt-multi-thread", "net", "macros"] }
 chrono = "0.4"
 prettytable-rs = "0.10"
 futures = "0.3.31"
-# Miden 0.17 dependencies
-miden-protocol = { version = "0.17.1" }
-miden-standards = { version = "0.17.1" }
-miden-assembly = "0.35"
-miden-core = "0.35"
-miden-core-lib = "0.35"
-miden-crypto = "0.35"
-miden-tx = { version = "0.17.1", features = ["concurrent"] }
-miden-testing = { version = "0.17.1" }
-miden-client = { version = "0.17.1", features = ["tonic", "testing"] }
-miden-client-sqlite-store = "0.17.1"
+# Miden 0.19 dependencies
+miden-protocol = { version = "0.19" }
+miden-standards = { version = "0.19" }
+miden-assembly = "0.36"
+miden-core = "0.36"
+miden-core-lib = "0.36"
+miden-crypto = "0.36"
+miden-tx = { version = "0.19", features = ["concurrent"] }
+miden-testing = { version = "0.19" }
+miden-client = { version = "0.19", features = ["tonic", "testing"] }
+miden-client-sqlite-store = "0.19"
 
 pyo3 = { version = "0.20.0", features = ["extension-module",  "abi3-py37"] }
 uuid = { version = "1.10", features = ["serde", "v4"] }

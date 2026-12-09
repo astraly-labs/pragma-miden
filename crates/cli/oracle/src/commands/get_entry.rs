@@ -2,7 +2,9 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use miden_client::account::AccountId;
-use miden_client::rpc::domain::account::AccountStorageRequirements;
+use miden_client::rpc::domain::account::{
+    AccountFetch, AccountStorageRequirements, StorageMapFetch,
+};
 use miden_client::transaction::ForeignAccount;
 use miden_client::{keystore::FilesystemKeyStore, Client};
 use miden_protocol::account::{StorageMapKey, StorageSlotName};
@@ -56,10 +58,12 @@ impl GetEntryCmd {
             .map_err(|e| anyhow::anyhow!("Invalid storage slot name: {e:?}"))?;
         let foreign_account = ForeignAccount::public(
             publisher.id(),
-            AccountStorageRequirements::new([(
-                publisher_entries_slot,
-                &[StorageMapKey::new(key.key)],
-            )]),
+            AccountFetch::new().with_storage(StorageMapFetch::Slots(
+                AccountStorageRequirements::new([(
+                    publisher_entries_slot,
+                    &[StorageMapKey::new(key.key)],
+                )]),
+            )),
         )?;
         let tx_script_code = format!(
             "

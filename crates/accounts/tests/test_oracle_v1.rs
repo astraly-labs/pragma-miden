@@ -13,7 +13,7 @@ use miden_standards::code_builder::CodeBuilder;
 use miden_testing::{Auth, MockChain, MockChainBuilder};
 
 use pm_accounts::{
-    oracle_v1::{get_oracle_v1_component_library, get_oracle_v1_components},
+    oracle_v1::{get_oracle_v1_component_library, get_oracle_v1_components, oracle_v1_proc_root},
     publisher::get_publisher_component_code,
 };
 
@@ -389,4 +389,44 @@ async fn pause_answers_no_price_until_unpause() -> Result<()> {
 
     w.call("call.oracle_module::unpause").await?;
     w.read(None, ok()).await
+}
+
+/// The roots of the oracle deployed on the mainnet and the testnet. Integrators call the read
+/// procedures by root and the multisig keys its thresholds on the governed ones: a dependency
+/// upgrade that changes one of them changes what every consumer has to hardcode.
+#[test]
+fn deployed_procedure_roots_are_unchanged() -> Result<()> {
+    for (name, root) in [
+        (
+            "get_median",
+            "0x633ac6865a1c4c27f065c07439d59bffdcd931ed9a706abbe2ae70dcd76031ac",
+        ),
+        (
+            "get_median_with_max_age",
+            "0x8e9b5418dd1d7a602327d20329c0ddefd055b59e5cd6bee89787a6b0e25de512",
+        ),
+        (
+            "pause",
+            "0x37a00ae72f0dcc58845d3d6241cb448c5012a19b49b8eca1cd15d17d02beb450",
+        ),
+        (
+            "unpause",
+            "0xf11c776cc60665ba24757cd59a0429f60c9bdfc654b90eb96b40a5e1475e71d9",
+        ),
+        (
+            "register_publisher",
+            "0x726684874ab066b79e4437d4451bf2f5971ced8e5f92f3e7b531452dd496772e",
+        ),
+        (
+            "remove_publisher",
+            "0x0c5e18bbc680f827ef0723a22ae82b9f135d8c0d0b17ff3567023e37957f5294",
+        ),
+    ] {
+        assert_eq!(
+            oracle_v1_proc_root(name)?.as_word().to_hex(),
+            root,
+            "{name}"
+        );
+    }
+    Ok(())
 }

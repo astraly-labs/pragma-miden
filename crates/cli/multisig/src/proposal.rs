@@ -10,7 +10,6 @@ use miden_client::{
 };
 use miden_protocol::account::{auth::AuthSecretKey, StorageMapKey};
 use miden_protocol::block::{BlockHeader, BlockNumber};
-use miden_protocol::crypto::SequentialCommit;
 use miden_protocol::{Felt, Hasher, Word};
 use miden_standards::account::auth::{AuthMultisig, FeeConversionInfo, MultisigAuthArgs};
 use miden_tx::auth::{SigningInputs, TransactionAuthenticator};
@@ -134,11 +133,9 @@ fn build_request(spec: &Spec<'_>) -> Result<TransactionRequest> {
     )
     .with_approval_expiration_delta(lifetime)?
     .with_conversion_info(FeeConversionInfo::one_to_one(spec.fee_faucet));
-    let commitment = args.to_commitment();
     let builder = TransactionRequestBuilder::new()
         .block_numbers([spec.bound])
-        .auth_arg(commitment)
-        .extend_advice_map([(commitment, args.to_elements())]);
+        .auth_args(&args);
     spec.action
         .configure(builder)?
         .extend_advice_map(spec.signatures.iter().cloned())
